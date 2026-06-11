@@ -1,27 +1,27 @@
-from flask import Flask, request, redirect, session, url_for
+from flask import Flask, request, redirect, session
 
 app = Flask(__name__)
-app.secret_key = "dev-secret-change-me"
+app.secret_key = "change-this-later"
 
-# in-memory storage (resets on restart)
+# simple memory storage (resets on restart, but stable on Render)
 users = {}
 posts = []
 
-# --------------------
-# HOME
-# --------------------
+# -------------------
+# HOME PAGE
+# -------------------
 @app.route("/")
-def index():
+def home():
     user = session.get("user")
 
-    html_posts = "<br>".join(
-        [f"<b>{p['user']}:</b> {p['text']}" for p in posts]
-    )
+    posts_html = ""
+    for p in posts:
+        posts_html += f"<p><b>{p['user']}:</b> {p['text']}</p>"
 
     return f"""
-    <h1>Simple Flask App</h1>
+    <h1>Flask is Running on Render ✅</h1>
 
-    {"Logged in as " + user if user else "Not logged in"}
+    {"Logged in as: " + user if user else "Not logged in"}
 
     <br><br>
 
@@ -33,19 +33,19 @@ def index():
 
     <h3>Create Post</h3>
     <form method="POST" action="/post">
-        <input name="text" placeholder="write something">
+        <input name="text" placeholder="say something">
         <button type="submit">Post</button>
     </form>
 
     <hr>
 
     <h3>Posts</h3>
-    {html_posts}
+    {posts_html}
     """
 
-# --------------------
+# -------------------
 # REGISTER
-# --------------------
+# -------------------
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
@@ -53,7 +53,7 @@ def register():
         p = request.form["pass"]
 
         if u in users:
-            return "User exists"
+            return "User already exists"
 
         users[u] = p
         return redirect("/login")
@@ -67,9 +67,9 @@ def register():
     </form>
     """
 
-# --------------------
+# -------------------
 # LOGIN
-# --------------------
+# -------------------
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -90,17 +90,17 @@ def login():
     </form>
     """
 
-# --------------------
+# -------------------
 # LOGOUT
-# --------------------
+# -------------------
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect("/")
 
-# --------------------
+# -------------------
 # CREATE POST
-# --------------------
+# -------------------
 @app.route("/post", methods=["POST"])
 def post():
     user = session.get("user")
@@ -112,9 +112,9 @@ def post():
 
     return redirect("/")
 
-# --------------------
-# RUN (Render-safe)
-# --------------------
+# -------------------
+# RENDER START FIX
+# -------------------
 if __name__ == "__main__":
     import os
     port = int(os.environ.get("PORT", 5000))
